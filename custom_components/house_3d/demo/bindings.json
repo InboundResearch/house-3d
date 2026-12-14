@@ -1,0 +1,29 @@
+{
+  "title": "Pocket House",
+  "default_level": "ground",
+  "require_modeled_lights": true,
+  "daylight": {
+    "sun_entity": "sun.preview",
+    "weather_entity": "weather.preview",
+    "north_azimuth": 0,
+    "render_ev": -7,
+    "sun_render_ev": -9
+  },
+  "lights": [
+    {
+      "entity_id": "model.lounge-pendant",
+      "model_light_id": "lounge-pendant",
+      "label": "Lounge pendant"
+    },
+    {
+      "entity_id": "model.kitchen-pendant",
+      "model_light_id": "kitchen-pendant",
+      "label": "Kitchen pendant"
+    },
+    {
+      "entity_id": "model.lounge-reading-lamp",
+      "model_light_id": "lounge-reading-lamp",
+      "label": "Lounge reading lamp"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+Pillow==12.2.0
+pycollada==0.9.3
+numpy>=1.26,<3

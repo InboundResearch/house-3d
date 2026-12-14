@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>House 3D · Local workspace</title>
+  <link rel="stylesheet" href="/local/style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="House 3D home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m16 3 12 7v13l-12 7L4 23V10L16 3Z M4 10l12 7 12-7M16 17v13" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+      <span>House <strong>3D</strong></span>
+    </a>
+    <span class="local-badge"><i></i> Local workspace</span>
+  </header>
+  <main>
+    <aside>
+      <div class="eyebrow">YOUR MODEL, IN A NEW LIGHT</div>
+      <h1>Bring your<br> house to life.</h1>
+      <p class="intro">Open a Sweet Home 3D model and explore it with daylight, materials, and modeled lights.</p>
+      <button class="primary" id="choose" type="button">Choose a .sh3d file <span aria-hidden="true">↗</span></button>
+      <input type="file" id="file" accept=".sh3d" hidden>
+      <p class="file-hint" id="file-hint">Or drop your file into the preview area.</p>
+      <section id="progress" aria-live="polite" hidden>
+        <div class="progress-title"><span class="spinner"></span><strong id="phase"></strong></div>
+        <p id="progress-note">Your preview will open here when it is ready.</p>
+      </section>
+      <section id="error" role="alert" hidden>
+        <strong>We couldn’t import this model.</strong>
+        <p id="error-message"></p>
+        <details><summary>Import details</summary><pre id="error-detail"></pre></details>
+      </section>
+      <section class="model-summary" id="model-summary" hidden>
+        <div class="eyebrow">CURRENT MODEL</div>
+        <h2 id="model-title"></h2>
+        <p id="model-counts"></p>
+        <a id="open-preview" target="_blank" rel="noopener">Open preview in a new tab ↗</a>
+        <a id="download-bundle" download="house-3d-model.zip" hidden>Download Home Assistant model bundle</a>
+        <p id="bundle-note" hidden></p>
+        <div id="warnings" hidden></div>
+      </section>
+      <div class="local-note"><span class="note-icon" aria-hidden="true">⌂</span><p>Your model stays on this computer.<br>Home Assistant bindings can come later.</p></div>
+    </aside>
+    <section class="preview-area" id="dropzone" aria-label="Model preview">
+      <div class="empty" id="empty">
+        <div class="house-drawing" aria-hidden="true">
+          <svg viewBox="0 0 360 270" fill="none"><path class="drawing-ground" d="m25 187 151 80 164-87-151-80L25 187Z"/><path d="m89 121 99-54 91 49v83l-99 53-91-49v-82Z"/><path d="m89 121 91 49 99-54M180 170v82M188 67v81M89 163l91 49 99-53"/><path class="drawing-roof" d="m72 113 49-70 98-23 77 88-108 58-116-53Z"/><path d="m121 43 67 71 108-6M188 114v52"/><path d="m111 158 25 13v30l-25-13v-30ZM209 178l24-13v32l-24 13v-32ZM248 157l15-8v21l-15 8v-21Z"/></svg>
+        </div>
+        <div class="eyebrow">A NEW PERSPECTIVE ON YOUR HOME</div>
+        <h2>Your preview starts here.</h2>
+        <p>Choose a .sh3d file to explore your model.<br>We’ll take care of the lights and daylight.</p>
+        <div class="features"><span>3D exploration</span><b>·</b><span>Modeled lights</span><b>·</b><span>Floor plans</span></div>
+      </div>
+      <iframe id="viewer" title="House 3D preview" hidden></iframe>
+      <div id="drop-overlay" hidden>Drop your .sh3d file to import</div>
+    </section>
+  </main>
+  <script type="module" src="/local/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up House 3D",
+        "description": "Explore Pocket House or upload a model bundle from the House 3D importer.",
+        "menu_options": {"demo": "Explore Pocket House", "upload": "Use my own house"}
+      },
+      "upload": {
+        "title": "Upload your model",
+        "description": "Choose the ZIP downloaded from the House 3D importer.",
+        "data": {"bundle": "House 3D model bundle"}
+      }
+    },
+    "error": {
+      "invalid_bundle": "Could not read the model bundle. Choose a fresh ZIP from the House 3D importer (up to 95 MiB)."
+    },
+    "abort": {"already_configured": "House 3D is already set up."}
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configure House 3D",
+        "menu_options": {"upload": "Replace the model", "light": "Link a modeled light", "demo": "Switch to Pocket House"}
+      },
+      "upload": {
+        "title": "Replace the model",
+        "description": "Choose the ZIP downloaded from the House 3D importer. A different model starts with no linked lights.",
+        "data": {"bundle": "House 3D model bundle"}
+      },
+      "demo": {
+        "title": "Switch to Pocket House",
+        "description": "Switch the panel to the demo and clear its current light links."
+      },
+      "light": {"title": "Choose a modeled light", "data": {"modeled_light": "Modeled light"}},
+      "link": {
+        "title": "Choose a Home Assistant entity",
+        "description": "Leave the entity blank to use the model’s original light.",
+        "data": {"entity": "Light or switch"}
+      }
+    },
+    "error": {
+      "invalid_bundle": "Could not read the model bundle. Choose a fresh ZIP from the House 3D importer (up to 95 MiB)."
+    },
+    "abort": {
+      "demo_lights": "Pocket House has its own lights. Upload your house to link live entities.",
+      "no_lights": "This model has no modeled lights."
+    }
+  }
+}

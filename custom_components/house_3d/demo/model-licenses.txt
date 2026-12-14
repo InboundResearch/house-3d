@@ -1,0 +1,76 @@
+ASSET-LICENSES.txt
+Pocket House uses the following Poly Haven assets under CC0 1.0 Universal.
+These copies were resized, and the included furniture meshes were converted to OBJ.
+
+License: https://polyhaven.com/license
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+Red Brick 03 by Rob Tuytel
+https://polyhaven.com/a/red_brick_03
+Leafy Grass by Charlotte Baglioni
+https://polyhaven.com/a/leafy_grass
+Wood Floor by Dimitrios Savva
+https://polyhaven.com/a/wood_floor
+Oak Veneer 01 by Jenelle van Heerden
+https://polyhaven.com/a/oak_veneer_01
+Painted Plaster Wall by Amal Kumar
+https://polyhaven.com/a/painted_plaster_wall
+Poly Wool Herringbone by Rico Cilliers and colormass
+https://polyhaven.com/a/poly_wool_herringbone
+Concrete Pavement by Charlotte Baglioni
+https://polyhaven.com/a/concrete_pavement
+Sofa 02 by Kirill Sannikov
+https://polyhaven.com/a/sofa_02
+Coffee Table Round 01 by Ulan Cabanilla
+https://polyhaven.com/a/coffee_table_round_01
+Potted Plant 04 by James Ray Cock
+https://polyhaven.com/a/potted_plant_04
+Throw Pillows 01 by Serhii Khromov
+https://polyhaven.com/a/throw_pillows_01
+Hanging Picture Frame 02 by James Ray Cock
+https://polyhaven.com/a/hanging_picture_frame_02
+
+
+Sweet Home 3D default OBJ material palette
+Source: https://www.sweethome3d.com/models/default.mtl
+default.mtl
+
+This file lists materials defined in com.sun.j3d.loaders.objectfile.DefaultMaterials class of j3dutils.jar
+available at https://github.com/hharrison/java3d-utils/blob/master/src/com/sun/j3d/loaders/objectfile/DefaultMaterials.java
+and is distributed under Berkeley Software Distribution (BSD) License
+
+Copyright (c) 2007 Sun Microsystems, Inc. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+- Redistribution of source code must retain the above copyright
+  notice, this list of conditions and the following disclaimer.
+
+- Redistribution in binary form must reproduce the above copyright
+  notice, this list of conditions and the following disclaimer in
+  the documentation and/or other materials provided with the
+  distribution.
+
+Neither the name of Sun Microsystems, Inc. or the names of
+contributors may be used to endorse or promote products derived
+from this software without specific prior written permission.
+
+This software is provided "AS IS," without a warranty of any
+kind. ALL EXPRESS OR IMPLIED CONDITIONS, REPRESENTATIONS AND
+WARRANTIES, INCLUDING ANY IMPLIED WARRANTY OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE OR NON-INFRINGEMENT, ARE HEREBY
+EXCLUDED. SUN MICROSYSTEMS, INC. ("SUN") AND ITS LICENSORS SHALL
+NOT BE LIABLE FOR ANY DAMAGES SUFFERED BY LICENSEE AS A RESULT OF
+USING, MODIFYING OR DISTRIBUTING THIS SOFTWARE OR ITS
+DERIVATIVES. IN NO EVENT WILL SUN OR ITS LICENSORS BE LIABLE FOR
+ANY LOST REVENUE, PROFIT OR DATA, OR FOR DIRECT, INDIRECT, SPECIAL,
+CONSEQUENTIAL, INCIDENTAL OR PUNITIVE DAMAGES, HOWEVER CAUSED AND
+REGARDLESS OF THE THEORY OF LIABILITY, ARISING OUT OF THE USE OF OR
+INABILITY TO USE THIS SOFTWARE, EVEN IF SUN HAS BEEN ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGES.
+
+You acknowledge that this software is not designed, licensed or
+intended for use in the design, construction, operation or
+maintenance of any nuclear facility.

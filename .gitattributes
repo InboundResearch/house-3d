@@ -1,0 +1,3 @@
+# The generated bundle includes upstream GLSL verbatim.
+custom_components/house_3d/frontend/*.js linguist-generated -whitespace
+tools/demo-assets/** linguist-vendored

@@ -1,0 +1,73 @@
+# House 3D
+
+House 3D adds an interactive model of your home to the Home Assistant sidebar.
+You can orbit the model, switch floors, and see how sunlight and linked lights
+change a room. The viewer has ray-traced and raster 3D modes.
+
+## Pocket House gallery
+
+![Elevated three-quarter view of Pocket House at dusk in the Home Assistant sidebar](docs/pocket-house-exterior.png)
+
+*Pocket House from above at dusk.*
+
+| Inside at dusk | From the sidewalk at dusk |
+| --- | --- |
+| ![The warm pendant lights the sofa, oak floor, and coffee table](docs/pocket-house.png) | ![The front window glows against the brick exterior and sidewalk](docs/pocket-house-front.png) |
+
+## Try Pocket House
+
+Choose **Explore Pocket House** when adding the integration, then open
+**House 3D** in the sidebar. The demo opens at dusk. Use **View options** to try
+sunny, cloudy, or night lighting.
+
+The [Pocket House model](custom_components/house_3d/demo/Pocket%20House.sh3d)
+can be opened and edited in Sweet Home 3D. The furniture and materials are
+[credited separately](tools/demo-assets/ASSET-LICENSES.txt).
+
+<!-- ha-marketplace:exclude-start -->
+## Install the beta
+
+House 3D requires Home Assistant 2026.11 or later. For a manual install,
+extract the release ZIP into `<config>/custom_components/house_3d/`, restart
+Home Assistant, and add **House 3D** under **Settings → Devices & services**.
+To upgrade, replace that integration directory and restart Home Assistant.
+Your model and light links are kept.
+
+The same integration can be installed through the
+[Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=InboundResearch&repository=house-3d&category=integration)
+once the public beta is available.
+<!-- ha-marketplace:exclude-end -->
+
+## Bring your own house
+
+1. Open a Sweet Home 3D project in the [local importer](#import-a-model-locally).
+2. Check the preview and download the Home Assistant model bundle.
+3. In Home Assistant, choose **Use my own house** during setup or
+   **Configure → Replace the model** for an existing installation. Upload the ZIP.
+
+To connect a modeled fixture to a Home Assistant light or switch, use
+**Configure → Link a modeled light**.
+
+## Import a model locally
+
+Install Node.js 22+ and Python 3.10+, then run these commands from the checkout.
+
+```sh
+npm ci
+python3 -m venv .venv
+.venv/bin/pip install -r tools/requirements.txt
+npm run local
+```
+
+On Windows, use `py` to create the environment and `.venv\Scripts\python.exe -m pip`
+to install the requirements.
+
+Open [localhost:8767](http://localhost:8767) and drop in a `.sh3d` file. The preview
+shows the result and flags missing textures and simplified objects. Home
+Assistant accepts model bundles up to 95 MiB.
+
+<!-- ha-marketplace:exclude-start -->
+[Build and renderer configuration](docs/building.md) · [Marketplace beta release notes](docs/marketplace-release.md)
+<!-- ha-marketplace:exclude-end -->
+
+House 3D is released under the [MIT license](LICENSE).
