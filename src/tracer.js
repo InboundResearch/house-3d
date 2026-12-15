@@ -986,6 +986,7 @@ export class HouseTracer {
         display.sampleCounts.value = this.tiles.sampleCountTexture();
       }
       this.gpuQueue?.beginPass?.('display');
+      this.renderer.setRenderTarget(null);
       this.displayQuad.render(this.renderer);
       this.gpuQueue?.checkpoint?.('display');
       this.presentedDisplay ??= {};

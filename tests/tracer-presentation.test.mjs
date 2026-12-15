@@ -11,6 +11,13 @@ function makeTracer(mobile = true) {
   const tracer = Object.assign(Object.create(HouseTracer.prototype), {
     mobile, renderIndicator: 'tiles', needsDisplay: true, nextPresentAt: 0,
     metrics: { presents: 0 }, frameDirty: false, hasBatch: true,
+    renderer: {
+      canvasBinds: 0,
+      setRenderTarget(target) {
+        assert.equal(target, null);
+        this.canvasBinds++;
+      },
+    },
     pendingResetReasons: new Set(),
     prepareTiles() { return this.hasBatch; },
     displayMaterial: { uniforms: {
@@ -41,11 +48,13 @@ test('Mobile keeps the indicator enabled while sampling between presentations', 
   tracer.renderFrame(50);
   tracer.renderFrame(100);
   assert.deepEqual(operations.splice(0), ['trace', 'fence', 'trace', 'fence']);
+  assert.equal(tracer.renderer.canvasBinds, 1);
   tracer.renderFrame(150);
   assert.deepEqual(operations.splice(0), ['trace', 'active tiles', 'fence']);
   tracer.renderFrame(300);
   assert.deepEqual(operations.splice(0), ['trace', 'active tiles', 'fence']);
   assert.equal(tracer.metrics.presents, 3);
+  assert.equal(tracer.renderer.canvasBinds, 3);
 });
 
 test('A phone publishes pending tile changes immediately when sampling finishes', () => {

@@ -116,6 +116,10 @@ test('The latest scene interrupts the queue before an old GPU result can retire 
       toneMap: {}, transitionProgress: { value: 0 },
       showSampleHeatmap: { value: false },
     } },
+    renderer: { setRenderTarget(target) {
+      assert.equal(target, null);
+      steps.push('bind canvas');
+    } },
     displayQuad: { render: () => steps.push('display') },
     tiles: { queue, complete: () => { steps.push('complete'); return false; }, prepare: () => 0 },
     startTiles() {
@@ -135,7 +139,7 @@ test('The latest scene interrupts the queue before an old GPU result can retire 
   assert.equal(callbacks.length, 1);
   ready = true;
   callbacks.shift()();
-  assert.deepEqual(steps, ['latest', 'reset', 'complete', 'display', 'submit']);
+  assert.deepEqual(steps, ['latest', 'reset', 'complete', 'bind canvas', 'display', 'submit']);
   assert.equal(tracer.historyPending, true);
 
   callbacks.shift()();
@@ -189,7 +193,7 @@ test('Split lighting draws both contributions for the same jobs and publishes on
   assert.equal(tiles.stats.batches, 1);
   assert.equal(tiles.stats.tileSamples, 2);
   assert.equal(tiles.queue.counts.reduce((total, n) => total + n, 0), 2);
-  assert.equal(target, null);
+  assert.equal(target, tiles.accumulation);
   tiles.dispose();
 });
 

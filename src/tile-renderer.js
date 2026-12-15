@@ -238,7 +238,6 @@ export class RayTiles {
     this.renderer.setRenderTarget(this.accumulation);
     this.renderer.render(this.copy, this.copyCamera);
     trace?.checkpoint?.('accumulation-copy');
-    this.renderer.setRenderTarget(null);
     this.countVersion++;
     const started = performance.now();
     if (this.queue.present()) this.coverage.needsUpdate = true;
