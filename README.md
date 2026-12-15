@@ -25,16 +25,16 @@ can be opened and edited in Sweet Home 3D. The furniture and materials are
 [credited separately](tools/demo-assets/ASSET-LICENSES.txt).
 
 <!-- ha-marketplace:exclude-start -->
-## Install the beta
+## Install House 3D
 
 House 3D requires Home Assistant 2026.11 or later.
 
 [Add House 3D in Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=InboundResearch&repository=house-3d&category=integration).
-Connect GitHub in Marketplace if prompted, then turn on **Pre-release** for
-the House 3D repository and install the beta.
+Connect GitHub if Marketplace prompts you, then choose **Install**. After a
+restart, add **House 3D** under **Settings → Devices & services**.
 
 For a manual install, extract `house_3d.zip` from the
-[GitHub prerelease](https://github.com/InboundResearch/house-3d/releases/tag/0.1.0b5)
+[latest GitHub release](https://github.com/InboundResearch/house-3d/releases/latest)
 into `<config>/custom_components/house_3d/`. Restart Home Assistant and add
 **House 3D** under **Settings → Devices & services**. To upgrade manually,
 replace the integration directory and restart Home Assistant. Your model and
@@ -70,7 +70,7 @@ shows the result and flags missing textures and simplified objects. Home
 Assistant accepts model bundles up to 95 MiB.
 
 <!-- ha-marketplace:exclude-start -->
-[Build and renderer configuration](docs/building.md) · [Marketplace beta release notes](docs/marketplace-release.md)
+[Build and renderer configuration](docs/building.md) · [Marketplace release notes](docs/marketplace-release.md)
 <!-- ha-marketplace:exclude-end -->
 
 House 3D is released under the [MIT license](LICENSE).

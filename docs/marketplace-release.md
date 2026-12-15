@@ -1,6 +1,13 @@
-# House 3D 0.1.0b5
+# House 3D releases
 
-## Release notes
+## 0.1.0
+
+The first regular release ships the renderer and Pocket House demo tested in
+0.1.0b5. House 3D is available on Home Assistant 2026.11.0 and later.
+Existing beta installations keep their selected model, light links, and renderer
+preferences when they update.
+
+## 0.1.0b5 release notes
 
 Explore Pocket House at dusk in Home Assistant. The editable two-room Sweet
 Home 3D demo includes textured brick, a lawn and sidewalk, and three warm
@@ -18,12 +25,11 @@ the camera. Ray tracing resumes after the move. The View options retain
 
 House 3D is free under the MIT license. The demo includes separately credited
 [CC0 materials and furniture](../tools/demo-assets/ASSET-LICENSES.txt).
-The beta supports Home Assistant 2026.11.0 and later.
 
 ## Release files
 
 Run `npm run build:marketplace` to build the integration and generate
-`dist/0.1.0b5/house_3d.zip` and `dist/0.1.0b5/house_3d.zip.sha256`.
+`dist/<version>/house_3d.zip` and `dist/<version>/house_3d.zip.sha256`.
 The Marketplace extracts the ZIP into `custom_components/house_3d/`.
 Use the version in the integration manifest as the release tag and attach
 `house_3d.zip` with that exact filename.
@@ -64,7 +70,7 @@ The integration includes a catalog manifest, brand icon, translations, and
 README previews. [HACS and Hassfest passed on the 0.1.0b5 renderer revision](https://github.com/InboundResearch/house-3d/actions/runs/49619596471).
 
 Testers can [add House 3D to their Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=InboundResearch&repository=house-3d&category=integration)
-and turn on **Pre-release** for the repository. A full GitHub release is
+and choose **Include pre-releases** from the repository menu to try beta versions. A full GitHub release is
 required before applying to the default catalog.
 [Home Assistant Marketplace release guide](https://contributors.home-assistant.io/marketplace/guides/releases/) ·
 [Catalog submission guide](https://contributors.home-assistant.io/marketplace/guides/catalog/)
