@@ -27,15 +27,18 @@ can be opened and edited in Sweet Home 3D. The furniture and materials are
 <!-- ha-marketplace:exclude-start -->
 ## Install the beta
 
-House 3D requires Home Assistant 2026.11 or later. For a manual install,
-extract the release ZIP into `<config>/custom_components/house_3d/`, restart
-Home Assistant, and add **House 3D** under **Settings → Devices & services**.
-To upgrade, replace that integration directory and restart Home Assistant.
-Your model and light links are kept.
+House 3D requires Home Assistant 2026.11 or later.
 
-The same integration can be installed through the
-[Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=InboundResearch&repository=house-3d&category=integration)
-once the public beta is available.
+[Add House 3D in Home Assistant Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=InboundResearch&repository=house-3d&category=integration).
+Connect GitHub in Marketplace if prompted, then turn on **Pre-release** for
+the House 3D repository and install the beta.
+
+For a manual install, extract `house_3d.zip` from the
+[GitHub prerelease](https://github.com/InboundResearch/house-3d/releases/tag/0.1.0b5)
+into `<config>/custom_components/house_3d/`. Restart Home Assistant and add
+**House 3D** under **Settings → Devices & services**. To upgrade manually,
+replace the integration directory and restart Home Assistant. Your model and
+light links are kept.
 <!-- ha-marketplace:exclude-end -->
 
 ## Bring your own house

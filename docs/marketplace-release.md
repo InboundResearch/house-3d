@@ -28,6 +28,16 @@ The Marketplace extracts the ZIP into `custom_components/house_3d/`.
 Use the version in the integration manifest as the release tag and attach
 `house_3d.zip` with that exact filename.
 
+## 0.1.0b5 verification
+
+- Clean installs on Home Assistant 2026.11.0 and 2026.12.2 loaded the
+  Pocket House demo and served every model asset with a matching checksum.
+  Model downloads required authentication.
+- Home Assistant's Marketplace ZIP installer extracted the exact archive on
+  both versions. Every extracted file matched the corresponding ZIP member.
+- Upgrades from 0.1.0b4 on Home Assistant 2026.12.2 preserved both the demo
+  setup and an imported model, including its light link and renderer settings.
+
 ## 0.1.0b3 verification
 
 Clean installs on Home Assistant 2026.11.0 and 2026.12.2 opened the
@@ -49,14 +59,12 @@ imported model, linked light, and renderer preferences.
 
 ## GitHub and Marketplace
 
-The private repository has the listing description, topics, and issue tracker.
-The integration also has the catalog manifest, brand icon, translations,
-README previews, and both required GitHub validation jobs.
+The public repository has the listing description, topics, and issue tracker.
+The integration includes a catalog manifest, brand icon, translations, and
+README previews. [HACS and Hassfest passed on the 0.1.0b5 renderer revision](https://github.com/InboundResearch/house-3d/actions/runs/49619596471).
 
-Once the repository is public, run the HACS and Hassfest jobs on the release
-revision. The HACS action checks public repositories. Publish the beta as a
-GitHub pre-release and share the Marketplace repository link with opt-in
-testers. For the default catalog, follow the submission guide with passing
-public checks and a full GitHub release.
+Testers can [add House 3D to their Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=InboundResearch&repository=house-3d&category=integration)
+and turn on **Pre-release** for the repository. A full GitHub release is
+required before applying to the default catalog.
 [Home Assistant Marketplace release guide](https://contributors.home-assistant.io/marketplace/guides/releases/) ·
 [Catalog submission guide](https://contributors.home-assistant.io/marketplace/guides/catalog/)
