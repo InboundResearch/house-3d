@@ -86,8 +86,6 @@ class House3DOptionsFlow(OptionsFlowWithReload):
 
     async def async_step_light(self, user_input=None):
         model_id = active_id(self.config_entry)
-        if model_id == DEMO:
-            return self.async_abort(reason="demo_lights")
         root = model_root(self.hass, model_id)
         bindings = await self.hass.async_add_executor_job(read_json, root / "bindings.json")
         lights = [SelectOptionDict(value=light["entity_id"], label=light.get("label") or light["entity_id"])

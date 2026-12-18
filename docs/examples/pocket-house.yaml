@@ -1,0 +1,23 @@
+# Sample configuration for an empty Home Assistant instance.
+# Choose Explore Pocket House, then Configure → Link a modeled light.
+# Link Lounge pendant to light.lounge_pendant.
+default_config:
+
+input_boolean:
+  pendant_power:
+    name: Pendant power
+    initial: false
+
+template:
+  - light:
+      - name: Lounge pendant
+        unique_id: pocket_house_lounge_pendant
+        state: "{{ is_state('input_boolean.pendant_power', 'on') }}"
+        turn_on:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.pendant_power
+        turn_off:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.pendant_power

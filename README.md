@@ -10,6 +10,17 @@ change a room. The viewer has ray-traced and raster 3D modes.
 
 *Pocket House from above at dusk.*
 
+<!-- ha-marketplace:exclude-start -->
+<details>
+<summary>Watch the 20-second tour of Pocket House</summary>
+
+![Pocket House at dusk, then the lounge pendant switching on and the lit window from outside](docs/pocket-house-tour.webp)
+
+[Download the film](https://github.com/InboundResearch/house-3d/releases/download/0.1.1/Pocket-House.mp4) · [Download without titles or overlays](https://github.com/InboundResearch/house-3d/releases/download/0.1.1/Pocket-House-Clean.mp4)
+
+</details>
+<!-- ha-marketplace:exclude-end -->
+
 | Inside at dusk | From the sidewalk at dusk |
 | --- | --- |
 | ![The warm pendant lights the sofa, oak floor, and coffee table](docs/pocket-house.png) | ![The front window glows against the brick exterior and sidewalk](docs/pocket-house-front.png) |
@@ -19,6 +30,19 @@ change a room. The viewer has ray-traced and raster 3D modes.
 Choose **Explore Pocket House** when adding the integration, then open
 **House 3D** in the sidebar. The demo opens at dusk. Use **View options** to try
 sunny, cloudy, or night lighting.
+
+To try your own lights, open **Settings → Devices & services → House 3D**
+and choose **Configure → Link a modeled light**. Select **Lounge pendant**,
+then choose a Home Assistant light or switch. Turn it on and off in Home
+Assistant to see the coffee table light up. Clear the selection to restore
+the demo light.
+
+<!-- ha-marketplace:exclude-start -->
+For an **empty test instance**, the [Pocket House sample ZIP](https://github.com/InboundResearch/house-3d/releases/download/0.1.1/Pocket-House-Sample.zip)
+includes the integration and a [virtual pendant](docs/examples/pocket-house.yaml).
+Follow `START HERE.txt` in the ZIP. Extracting it over an existing setup
+would replace `configuration.yaml`.
+<!-- ha-marketplace:exclude-end -->
 
 The [Pocket House model](custom_components/house_3d/demo/Pocket%20House.sh3d)
 can be opened and edited in Sweet Home 3D. The furniture and materials are

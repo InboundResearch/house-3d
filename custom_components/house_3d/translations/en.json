@@ -43,7 +43,6 @@
       "invalid_bundle": "Could not read the model bundle. Choose a fresh ZIP from the House 3D importer (up to 95 MiB)."
     },
     "abort": {
-      "demo_lights": "Pocket House has its own lights. Upload your house to link live entities.",
       "no_lights": "This model has no modeled lights."
     }
   }

@@ -1,5 +1,12 @@
 # House 3D releases
 
+## 0.1.1
+
+Pocket House can follow Home Assistant lights and switches. Link any of
+the three fixtures in **Configure → Link a modeled light**. Unlinked fixtures
+keep their original lighting. The [sample configuration](examples/pocket-house.yaml)
+includes a virtual pendant for testing in a fresh Home Assistant instance.
+
 ## 0.1.0
 
 The first regular release ships the renderer and Pocket House demo tested in
