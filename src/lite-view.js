@@ -12,11 +12,6 @@ import { MAX_LIVE_SHADES } from './shade-position.js';
 const MIN_NEAR = .03;
 const DEPTH_MARGIN = .1;
 
-function overheadPose({ position, target }) {
-  const height = position[1] - target[1];
-  return height > 0 && Math.hypot(position[0] - target[0], position[2] - target[2]) < height * .01;
-}
-
 export function fitDepthRange(camera, bounds, direction) {
   const { min, max } = bounds;
   const { x, y, z } = direction;
@@ -236,7 +231,6 @@ export class HouseLite {
     for (const [id, mesh] of this.floors) mesh.visible = ids.includes(id);
     this.selectedFloor = ids.at(-1);
     if (!pose) this.view('perspective');
-    else if (overheadPose(pose)) this.view('top');
     else this.restoreCameraPose(pose);
   }
 

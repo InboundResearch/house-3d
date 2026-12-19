@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { initialView } from '../src/view-mode.js';
 import { PerspectiveCamera, Vector3 } from 'three';
+import { HouseLite } from '../src/lite-view.js';
 import { perspectivePose, restorePerspectivePose, setPerspectiveFieldOfView } from '../src/camera-perspective.js';
 import { readViewPose, readViewSelection, saveViewState, readResolutionMultiplier, saveResolutionMultiplier,
   readFieldOfView, saveFieldOfView, rendererFeatures } from '../src/view-state.js';
@@ -32,6 +33,65 @@ test('share one camera across floors and 3D views', t => {
   assert.equal(initialView('tracer', selection.mode), 'tracer');
   assert.deepEqual(readViewPose(key), moved);
   assert.equal(readViewSelection('house-view:/other/'), null);
+});
+
+test('dragging across uneven floors keeps the camera and orbit point at the same relative height', async t => {
+  installStorage(t);
+  globalThis.HTMLElement = class {};
+  globalThis.customElements = { get: () => true };
+  globalThis.document = { createElement: () => ({}) };
+  t.after(() => {
+    delete globalThis.HTMLElement;
+    delete globalThis.customElements;
+    delete globalThis.document;
+  });
+  const { HouseViewPanel } = await import('../src/panel.js');
+  const floors = [
+    { id: 'basement', floorElevation: -2.5 },
+    { id: 'ground', floorElevation: 0 },
+    { id: 'upstairs', floorElevation: 3.25 },
+  ];
+  const slider = { setAttribute() {} };
+  const initial = { position: [8, 9, 10], target: [1, 4, 3], fov: 56 };
+  const panel = Object.assign(Object.create(HouseViewPanel.prototype), {
+    manifest: { stacked_ray_view: { geometry: { floors } } },
+    bindings: { default_level: 'upstairs' },
+    shadowRoot: {
+      querySelector: selector => selector === '.floor-slider' ? slider : { replaceChildren() {} },
+      querySelectorAll: () => [],
+    },
+    tracer: { controls: new EventTarget(), cameraPose: () => initial },
+    cameraPose: initial, viewMode: 'tracer', updateDaylight() {},
+    changeFloor: t.mock.fn(function () { this.floorLights = null; }),
+  });
+  panel.useFloors(floors, 'tracer');
+  assert.deepEqual(panel.cameraPose, initial);
+  panel.floorLights = [];
+  slider.valueAsNumber = 1;
+  slider.oninput();
+  assert.deepEqual(panel.cameraPose, { position: [8, 5.75, 10], target: [1, .75, 3], fov: 56 });
+  // Cross the next tick before the previous floor has finished loading.
+  slider.valueAsNumber = 0;
+  slider.oninput();
+  slider.ontouchend();
+  slider.onchange();
+  assert.equal(panel.changeFloor.mock.callCount(), 3);
+  assert.deepEqual(panel.cameraPose, { position: [8, 3.25, 10], target: [1, -1.75, 3], fov: 56 });
+  slider.valueAsNumber = 2;
+  slider.onchange();
+  assert.deepEqual(panel.cameraPose, initial);
+});
+
+test('raster floor changes preserve a zoomed overhead pose and hide the floors above', () => {
+  const view = Object.assign(Object.create(HouseLite.prototype), {
+    floors: new Map([['ground', {}], ['upstairs', {}]]),
+    camera: new PerspectiveCamera(48), controls: { target: new Vector3(), update() {} }, draw() {},
+  });
+  const overhead = { position: [4, 10, 6.001], target: [4, 1, 6], fov: 48 };
+  view.selectFloor(['ground'], overhead);
+  assert.deepEqual(view.cameraPose(), overhead);
+  assert.equal(view.floors.get('ground').visible, true);
+  assert.equal(view.floors.get('upstairs').visible, false);
 });
 
 test('move a saved floor plan to ray-traced view on the same floor', t => {

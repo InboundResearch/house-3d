@@ -785,15 +785,26 @@ export class HouseViewPanel extends HTMLElement {
     $('.floor-ticks').replaceChildren(...levels.map(() => document.createElement('span')));
     const announceFloor = () => slider.setAttribute('aria-valuetext', levels[slider.valueAsNumber]?.name ?? '');
     announceFloor();
-    slider.oninput = announceFloor;
+    // Both views use the same world-space elevations, including split levels.
+    const floors = this.manifest.stacked_ray_view?.geometry?.floors;
+    const elevation = id => floors?.find(floor => floor.id === id)?.floorElevation;
     const selectFloor = () => {
       announceFloor();
       const selected = levels[slider.valueAsNumber]?.id;
       if (selected === this.levelId) return;
       this.saveView();
+      // Keep the pose relative to the selected floor even if a previous
+      // selection is still loading when the slider crosses the next tick.
+      const rise = elevation(selected) - elevation(this.levelId);
+      if (this.cameraPose && Number.isFinite(rise)) {
+        const shift = ([x, y, z]) => [x, y + rise, z];
+        const { position, target } = this.cameraPose;
+        this.cameraPose = { ...this.cameraPose, position: shift(position), target: shift(target) };
+      }
       this.levelId = selected;
       this.changeFloor();
     };
+    slider.oninput = selectFloor;
     slider.onchange = selectFloor;
     // WebKit can update the range on touch without emitting a change event.
     slider.ontouchend = selectFloor;
