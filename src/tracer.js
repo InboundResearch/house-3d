@@ -291,6 +291,9 @@ export class HouseTracer {
     // Loading a floor or restoring its saved pose does not start an orbit.
     clearTimeout(this.settleTimer);
     this.cameraMoving = false;
+    // An interrupted orbit can still be refining after its timer fires.
+    // Drop that preview request while preserving queued scene updates.
+    this.pendingResetReasons.delete('camera');
     this.settingFloorView = true;
     try {
       if (pose) {

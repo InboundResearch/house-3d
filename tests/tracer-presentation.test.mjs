@@ -127,6 +127,16 @@ test('Loading a floor restores the camera without scheduling progressive camera 
   assert.equal(tracer.cameraMoving, false);
   assert.deepEqual([...tracer.pendingResetReasons], ['floor']);
   assert.deepEqual(tracer.cameraPose(), pose);
+
+  // Change levels while a previous orbit is still refining, with a live
+  // lighting update waiting for the same frame.
+  tracer.pendingResetReasons.clear();
+  tracer.restartSampling('lights');
+  tracer.draw(false, 'camera');
+  tracer.renderCameraHierarchy = () => assert.fail('The previous orbit must not restart on a new floor');
+  tracer.setFloorView('main', pose);
+  assert.deepEqual([...tracer.pendingResetReasons], ['lights', 'floor']);
+  tracer.renderFrame(0);
 });
 
 test('Raster preview takes precedence during movement and returns to ray samples after settling', () => {
