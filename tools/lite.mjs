@@ -37,7 +37,8 @@ function bakeLiteMesh(scene, levelId, sources, opaqueFixtures, doors) {
     return { part, bvh: part && new MeshBVH(part, { indirect: true, maxDepth: 50 }) };
   }));
   const architecture = sources.length ? buildFloor({
-    ...scene, furniture: scene.furniture.filter(item => item.kind === 'doorOrWindow' || opaqueFixtures.has(item.id)),
+    ...scene, furniture: scene.furniture.filter(item =>
+      item.kind === 'doorOrWindow' || item.ceilingDetail || opaqueFixtures.has(item.id)),
   }, levelId, { textured: false, excludeFurniture }) : null;
   const blockers = architecture && new MeshBVH(architecture, { maxDepth: 50 });
   const extraVertices = parts.reduce((sum, { part }) => sum + (part?.attributes.position.count ?? 0), 0);

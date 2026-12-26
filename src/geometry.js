@@ -383,11 +383,11 @@ export function buildFloor(scene, levelId, {
     const model = scene.models[f.model];
     const isLiveShade = f.shadeSlot != null;
     if (!model && !isLiveShade) continue;
-    const fixtureTag = fixtureTags.get(f.id) ?? 0;
+    const surfaceTag = f.ceilingDetail ? 1 : fixtureTags.get(f.id) ?? 0;
     const elevation = base + n(f,'elevation')/100, height = n(f,'height')/100;
     if (isLiveShade || model.proxy) {
       const box = new T.BoxGeometry(n(f, 'width') / 100, height, n(f, 'depth') / 100);
-      const tag = isLiveShade ? SHADE_TAG + f.shadeSlot : fixtureTag;
+      const tag = isLiveShade ? SHADE_TAG + f.shadeSlot : surfaceTag;
       placeFurniture(box, f, elevation);
       geometries.push(paint(box, () => ({ tint: color(f.color, isLiveShade ? '#eae5db' : '#737d86') }), tag, receiver));
       continue;
@@ -453,7 +453,7 @@ export function buildFloor(scene, levelId, {
           return materialCoordinates(texture, localX, localY);
         },
       };
-    }, fixtureTag, receiver);
+    }, surfaceTag, receiver);
     if (f.motion) {
       // The unposed box is already centered in X/Z and spans [0, height] in
       // Y. Anchor the pose at that same origin throughout the motion.
