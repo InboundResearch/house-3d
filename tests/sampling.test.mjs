@@ -81,13 +81,14 @@ test('Live refresh captures the current blend before resetting tile coverage', (
   assert.equal(uniforms.historyExposure.value, 2);
   assert.equal(uniforms.historyToneMap.value, true);
   assert.equal(uniforms.linearOutput.value, false);
-  assert.equal(bound, null);
+  assert.equal(bound, scratch);
 
   tracer.refreshScene('lights');
   tracer.startTiles();
   assert.deepEqual(tracer.lastReset.reasons, ['lights']);
   assert.deepEqual(steps, [scratch, 'reset tile counts', history, 'reset tile counts']);
   assert.equal(tracer.historyFrame, history);
+  assert.equal(bound, history);
   assert.equal(tracer.resetPending, false);
 });
 

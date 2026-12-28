@@ -484,7 +484,7 @@ test('Room reference passes apply the latest live state and yield when the camer
   const steps = [];
   Object.assign(tracer, {
     roomLocalUpdates: true, presented: true, sceneReferences: ['old', 'new'],
-    renderer: { setRenderTarget: target => { if (target) steps.push(target); } },
+    renderer: { setRenderTarget: target => steps.push(target) },
     quad: { render: () => steps.push('trace') },
     gpuQueue: { submitted: () => steps.push('fence') },
     scheduleFrame() {},
@@ -516,6 +516,22 @@ test('Room reference passes apply the latest live state and yield when the camer
   tracer.cameraMoving = true;
   assert.equal(tracer.renderRoomReferences(), false);
   assert.deepEqual(steps, ['apply skip 0']);
+});
+
+test('Lighting influence leaves the offscreen target bound until the next pass', () => {
+  const targets = [];
+  const reference = { textures: [{}, {}] };
+  const tiles = Object.assign(Object.create(RayTiles.prototype), {
+    queue: { columns: 5, rows: 1 }, uniforms: {},
+    renderer: {
+      getRenderTarget: () => reference,
+      setRenderTarget: target => targets.push(target),
+      compileAsync() {}, render() {},
+    },
+  });
+  tiles.renderInfluence([reference, reference], undefined, 2, false);
+  assert.equal(targets.at(-1), tiles.influenceTarget);
+  assert.ok(!targets.includes(null));
 });
 
 test('Room coverage promotes a tile without measured light change and keeps unchanged room samples', () => {

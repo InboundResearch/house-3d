@@ -678,12 +678,13 @@ export class HouseTracer {
     display.linearOutput.value = true;
     const pass = 'history-capture';
     this.gpuQueue?.beginPass?.(pass);
+    // Keep lighting updates offscreen. Only presentation needs to bind
+    // the canvas, even when reference work spans multiple frames.
     this.renderer.setRenderTarget(this.historyScratch);
     try {
       this.displayQuad.render(this.renderer);
       this.gpuQueue?.checkpoint?.(pass);
     } finally {
-      this.renderer.setRenderTarget(null);
       display.linearOutput.value = false;
       for (const [name, value] of Object.entries(pending)) display[name].value = value;
     }
@@ -865,7 +866,6 @@ export class HouseTracer {
       this.quad.render(this.renderer);
       this.gpuQueue?.checkpoint?.(pass);
     } finally {
-      this.renderer.setRenderTarget(null);
       this.uniforms.tiled.value = true;
       this.uniforms.radianceReference.value = false;
       if (classify) this.uniforms.classifyRooms.value = false;

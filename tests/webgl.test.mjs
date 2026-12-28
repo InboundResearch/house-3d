@@ -189,6 +189,86 @@ test('A rejected fence keeps a live WebGL context drawing at a paced rate', t =>
   }
 });
 
+function runningQueue(t, tracePasses = true) {
+  let id = 0;
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 1, TIMEOUT_EXPIRED: 2, WAIT_FAILED: 3, ALREADY_SIGNALED: 4,
+    isContextLost: () => false, fenceSync: () => ++id,
+    flush: t.mock.fn(), deleteSync: t.mock.fn(), clientWaitSync: () => gl.ALREADY_SIGNALED,
+  };
+  const queue = limitGraphicsQueue(gl, 0, { tracePasses });
+  queue.submitted();
+  assert.equal(queue.ready(), true);
+  return { gl, queue };
+}
+
+test('A late failed wait must confirm the same GPU work before the next draw', t => {
+  const { gl, queue } = runningQueue(t);
+  const complete = t.mock.fn();
+  queue.beginPass('direct-ray-draw');
+  queue.checkpoint('direct-ray-draw');
+  queue.submitted(complete);
+  gl.clientWaitSync = id => id === 3 ? gl.WAIT_FAILED : gl.ALREADY_SIGNALED;
+  assert.equal(queue.ready(), false);
+  assert.equal(queue.paced, false);
+  assert.equal(queue.pending, true);
+  assert.equal(complete.mock.callCount(), 0);
+  assert.equal(gl.flush.mock.callCount(), 3);
+  assert.equal(queue.ready(), true);
+  assert.equal(complete.mock.callCount(), 1);
+  assert.equal(queue.stats.lastCompletedBatch.batch, 2);
+  assert.equal(queue.stats.completions, 2);
+  assert.equal(queue.stats.released, queue.stats.fences);
+  assert.equal(queue.stats.fenceRetries, 1);
+  assert.equal(queue.stats.passFailure, undefined);
+});
+
+test('A second failed wait ends the failed batch without issuing unfenced draws', t => {
+  const { gl, queue } = runningQueue(t);
+  queue.beginPass('ray-draw');
+  queue.checkpoint('ray-draw');
+  queue.submitted();
+  gl.clientWaitSync = () => gl.WAIT_FAILED;
+  assert.equal(queue.ready(), false);
+  assert.throws(() => queue.ready(), GraphicsContextError);
+  queue.captureFailure('context-lost');
+  assert.equal(queue.stats.passFailure.reason, 'fence-wait-failed');
+  assert.equal(queue.stats.passFailure.batch, 2);
+  assert.equal(queue.stats.passFailure.firstUnconfirmedPass, 'ray-draw');
+  assert.equal(queue.stats.fenceTrace.terminalPoll.finalFence, 'wait-failed');
+  assert.equal(queue.stats.released, queue.stats.fences);
+  assert.equal(queue.paced, false);
+});
+
+test('A replacement fence keeps the original deadline with tracing off', t => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const { gl, queue } = runningQueue(t, false);
+  queue.submitted();
+  now = 3900;
+  gl.clientWaitSync = () => gl.WAIT_FAILED;
+  assert.equal(queue.ready(), false);
+  now = 4010;
+  gl.clientWaitSync = () => gl.TIMEOUT_EXPIRED;
+  assert.throws(() => queue.ready(), GraphicsContextError);
+  assert.equal(queue.stats.passFailure.reason, 'fence-timeout');
+  assert.equal(queue.stats.stallWaitMs, 4010);
+});
+
+test('Losing fence support mid-session preserves the untracked pass', t => {
+  const { gl, queue } = runningQueue(t);
+  queue.beginPass('ray-draw');
+  queue.checkpoint('ray-draw');
+  gl.fenceSync = () => null;
+  assert.throws(() => queue.submitted(), GraphicsContextError);
+  assert.equal(queue.stats.passFailure.reason, 'fence-unavailable');
+  assert.equal(queue.stats.passFailure.firstUnconfirmedPass, 'ray-draw');
+  assert.equal(queue.stats.passFailure.batch, 2);
+  assert.equal(queue.pending, false);
+  assert.equal(queue.paced, false);
+  assert.equal(gl.deleteSync.mock.callCount(), 2);
+});
+
 test('Mobile draw pacing and stall timing count only time spent active', t => {
   let now = 0;
   t.mock.method(performance, 'now', () => now);

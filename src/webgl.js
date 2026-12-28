@@ -118,7 +118,7 @@ export function limitGraphicsQueue(gl, drawInterval = 0, { tracePasses = false, 
     pacingDeferrals: 0, completions: 0, fenceMs: 0, longestFenceMs: 0, stalls: 0 };
   if (sampleCooldownMs > 0) Object.assign(stats, { sampleCooldownMs, sampleCooldowns: 0 });
   const checkpoints = [];
-  let slowTrace;
+  let slowTrace, retried = false;
   let batch = 0;
   let lastCompletedBatch;
   let lastUnfencedBatch;
@@ -223,6 +223,22 @@ export function limitGraphicsQueue(gl, drawInterval = 0, { tracePasses = false, 
       const elapsed = now - submittedAt;
       stats.polls++;
       const status = gl.clientWaitSync(fence, 0, 0);
+      // After synchronization has worked, a failed wait is not evidence that
+      // the draw finished. Fence the same commands once more, retaining the
+      // original timeout, pass checkpoints and completion callback.
+      if (status === gl.WAIT_FAILED && stats.completions && !retried && elapsed < stallMs && !gl.isContextLost()) {
+        const replacement = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        if (replacement) {
+          gl.deleteSync(fence);
+          stats.released++;
+          fence = replacement;
+          stats.fences++;
+          stats.fenceRetries = (stats.fenceRetries ?? 0) + 1;
+          retried = true;
+          gl.flush();
+          return false;
+        }
+      }
       if (status === gl.TIMEOUT_EXPIRED && elapsed < stallMs) {
         if (tracePasses) observePasses();
         if (tracePasses && elapsed >= slowFenceMs && !slowTrace) {
@@ -254,6 +270,7 @@ export function limitGraphicsQueue(gl, drawInterval = 0, { tracePasses = false, 
         throw new GraphicsContextError('The graphics queue stopped responding.');
       }
       if (status === gl.WAIT_FAILED) {
+        if (stats.completions) throw new GraphicsContextError('The graphics queue could not confirm the last draw.');
         usePacedDraws();
         return false;
       }
@@ -272,10 +289,16 @@ export function limitGraphicsQueue(gl, drawInterval = 0, { tracePasses = false, 
     },
     submitted(onFinished, expedite = false) {
       slowTrace = undefined;
+      retried = false;
       if (stats.fenceTrace) delete stats.fenceTrace;
       if (stats.passFailure && !gl.isContextLost()) delete stats.passFailure;
       if (!paced) fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       if (!fence) {
+        if (stats.completions) {
+          captureFailure(gl.isContextLost() ? 'context-lost' : 'fence-unavailable');
+          releaseCheckpoints();
+          throw new GraphicsContextError('The graphics queue could not track the last draw.');
+        }
         if (gl.isContextLost()) captureFailure('context-lost');
         if (tracePasses && checkpoints.length) lastUnfencedBatch = { batch: batch + 1, passes: passStates() };
         batch++;

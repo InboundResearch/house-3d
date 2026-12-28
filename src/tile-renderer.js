@@ -153,12 +153,8 @@ export class RayTiles {
     uniforms.retainUnmapped.value = retainUnmapped;
     trace?.beginPass?.('tile-influence');
     this.renderer.setRenderTarget(this.influenceTarget);
-    try {
-      this.renderer.render(this.influenceMesh, this.copyCamera);
-      trace?.checkpoint?.('tile-influence');
-    } finally {
-      this.renderer.setRenderTarget(null);
-    }
+    this.renderer.render(this.influenceMesh, this.copyCamera);
+    trace?.checkpoint?.('tile-influence');
   }
 
   readInfluence(background, useRoomHints, trace) {
