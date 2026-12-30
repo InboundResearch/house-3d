@@ -25,12 +25,12 @@
       },
       "upload": {
         "title": "Replace the model",
-        "description": "Choose the ZIP downloaded from the House 3D importer. A different model starts with no linked lights.",
+        "description": "Choose the ZIP downloaded from the House 3D importer. When a different model loads, House 3D removes unused uploads and clears the old light links. Keep your original ZIP.",
         "data": {"bundle": "House 3D model bundle"}
       },
       "demo": {
         "title": "Switch to Pocket House",
-        "description": "Switch the panel to the demo and clear its current light links."
+        "description": "Switching to Pocket House removes unused uploads and clears your light links. Keep your original ZIP to switch back."
       },
       "light": {"title": "Choose a modeled light", "data": {"modeled_light": "Modeled light"}},
       "link": {

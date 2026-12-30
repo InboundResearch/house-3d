@@ -11,7 +11,7 @@ from homeassistant.helpers.selector import (
     SelectOptionDict, SelectSelector, SelectSelectorConfig,
 )
 
-from . import active_id, model_root, model_store
+from . import active_id, model_root, model_store, store_lock
 from .const import DEMO, DOMAIN
 from .model import install_bundle, read_json
 
@@ -23,6 +23,12 @@ def install_upload(hass, file_id):
     """Consume a Home Assistant upload on its executor."""
     with process_uploaded_file(hass, file_id) as file:
         return install_bundle(file, model_store(hass))
+
+
+async def async_install_upload(hass, file_id):
+    """Wait for any previous cleanup before consuming the bundle."""
+    async with store_lock(hass):
+        return await hass.async_add_executor_job(install_upload, hass, file_id)
 
 
 class House3DConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -42,9 +48,7 @@ class House3DConfigFlow(ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             try:
-                model_id, bindings = await self.hass.async_add_executor_job(
-                    install_upload, self.hass, user_input["bundle"]
-                )
+                model_id, bindings = await async_install_upload(self.hass, user_input["bundle"])
             except (OSError, ValueError) as error:
                 _LOGGER.debug("Rejected House 3D upload: %s", error)
                 errors["bundle"] = "invalid_bundle"
@@ -73,9 +77,7 @@ class House3DOptionsFlow(OptionsFlowWithReload):
         errors = {}
         if user_input is not None:
             try:
-                model_id, _ = await self.hass.async_add_executor_job(
-                    install_upload, self.hass, user_input["bundle"]
-                )
+                model_id, _ = await async_install_upload(self.hass, user_input["bundle"])
             except (OSError, ValueError) as error:
                 _LOGGER.debug("Rejected House 3D upload: %s", error)
                 errors["bundle"] = "invalid_bundle"

@@ -1,5 +1,6 @@
 """Serve the House 3D panel and its active model."""
 
+import asyncio
 from dataclasses import dataclass
 import logging
 from pathlib import Path
@@ -13,11 +14,13 @@ from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers import config_validation as cv
 
 from .const import ASSETS_URL, DEMO, DOMAIN, PACKAGE_ROOT, RENDERER_FEATURES, STATIC_URL
-from .model import ASSET_NAME, DIGEST, read_json
+from .model import ASSET_NAME, DIGEST, cleanup_uploads, read_json, validate_model
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 _LOGGER = logging.getLogger(__name__)
 DEMO_SOURCE = "Pocket House.sh3d"
+_LAST_MODEL = f"{DOMAIN}_last_model"
+_STORE_LOCK = f"{DOMAIN}_store_lock"
 
 
 @dataclass(frozen=True)
@@ -45,9 +48,31 @@ def active_id(entry: ConfigEntry) -> str:
     return entry.options.get("model_id", entry.data["model_id"])
 
 
-def load_settings(path, model):
+def store_lock(hass: HomeAssistant) -> asyncio.Lock:
+    """Serialize upload installation and cleanup on this instance."""
+    return hass.data.setdefault(_STORE_LOCK, asyncio.Lock())
+
+
+async def _async_cleanup(hass: HomeAssistant, removed_id: str | None = None) -> None:
+    """Protect all configured models, including disabled entries."""
+    async with store_lock(hass):
+        keep = {
+            active_id(item)
+            for item in hass.config_entries.async_entries(DOMAIN, include_ignore=False)
+            if item.entry_id != removed_id
+        }
+        keep.update(hass.data.get(_LAST_MODEL, {}).values())
+        if active := hass.data.get(DOMAIN):
+            keep.add(active.model_id)
+        await hass.async_add_executor_job(cleanup_uploads, model_store(hass), keep)
+
+
+def load_settings(path, model, replacing=False):
     """Load model metadata and optional installation overrides."""
-    read_json(model / "bindings.json")
+    if replacing:
+        validate_model(model)
+    else:
+        read_json(model / "bindings.json")
     try:
         settings = read_json(path)
     except FileNotFoundError:
@@ -100,10 +125,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Load the active model and add the sidebar panel."""
     model_id = active_id(entry)
     root = model_root(hass, model_id)
+    previous = hass.data.get(_LAST_MODEL, {}).get(entry.entry_id)
+    replacing = previous is not None and previous != model_id
     settings_path = Path(hass.config.path(DOMAIN, "rendering.json"))
     try:
-        renderer = await hass.async_add_executor_job(load_settings, settings_path, root)
-    except (OSError, ValueError) as error:
+        renderer = await hass.async_add_executor_job(load_settings, settings_path, root, replacing)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         raise ConfigEntryError("Could not read the selected House 3D model") from error
     await panel_custom.async_register_panel(
         hass, frontend_url_path="house-3d", webcomponent_name="house-3d-panel",
@@ -113,6 +140,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 "renderer": renderer, "light_entities": entry.options.get("light_entities", {})},
     )
     hass.data[DOMAIN] = ActiveModel(model_id, root)
+    hass.data.setdefault(_LAST_MODEL, {})[entry.entry_id] = model_id
+    if replacing:
+        # The fallback ID must remain usable if options are later cleared.
+        hass.config_entries.async_update_entry(entry, data={**entry.data, "model_id": model_id})
+        await _async_cleanup(hass)
     return True
 
 
@@ -121,3 +153,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     frontend.async_remove_panel(hass, "house-3d")
     hass.data.pop(DOMAIN, None)
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reclaim uploads on explicit removal. Unload and upgrades keep them."""
+    hass.data.get(_LAST_MODEL, {}).pop(entry.entry_id, None)
+    await _async_cleanup(hass, entry.entry_id)

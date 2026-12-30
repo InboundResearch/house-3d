@@ -1,5 +1,24 @@
 # House 3D releases
 
+## 0.1.2
+
+The floor slider keeps each selected floor at the same viewing height.
+Changing floors cancels pending camera refinement. The renderer also handles
+overhead details, draws lighting updates offscreen and rechecks a failed GPU
+wait once within its original deadline.
+
+Keep a copy of your model ZIP. Once a different model loads, including
+Pocket House, unused uploads are removed from Home Assistant storage.
+Removing the integration also removes unused uploads. Restarting or
+upgrading Home Assistant preserves your model and light links.
+
+On Home Assistant 2026.11.0 and 2026.12.2, the Marketplace ZIP extractor
+installed the release archive on a clean instance and over 0.1.1. The clean
+install registered the Pocket House panel. The upgrade preserved an imported
+model, light link and rendering preferences. Tests also covered identical
+and invalid uploads, a failed panel registration followed by a successful
+retry, switching to Pocket House, reloading and removing the integration.
+
 ## 0.1.1
 
 Pocket House can follow Home Assistant lights and switches. Link any of
@@ -76,8 +95,8 @@ The public repository has the listing description, topics, and issue tracker.
 The integration includes a catalog manifest, brand icon, translations, and
 README previews. [HACS and Hassfest passed on the 0.1.0b5 renderer revision](https://github.com/InboundResearch/house-3d/actions/runs/49619596471).
 
-Testers can [add House 3D to their Marketplace](https://my.home-assistant.io/redirect/marketplace_repository/?owner=InboundResearch&repository=house-3d&category=integration)
-and choose **Include pre-releases** from the repository menu to try beta versions. A full GitHub release is
-required before applying to the default catalog.
+House 3D is [included in the default catalog](https://github.com/hacs/default/pull/16494).
+Search for **House 3D** in Marketplace. To try beta versions, choose
+**Include pre-releases** from the repository menu.
 [Home Assistant Marketplace release guide](https://contributors.home-assistant.io/marketplace/guides/releases/) ·
 [Catalog submission guide](https://contributors.home-assistant.io/marketplace/guides/catalog/)

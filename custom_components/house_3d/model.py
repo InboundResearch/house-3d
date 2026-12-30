@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 import hashlib
 import json
+import logging
 from pathlib import Path
 import re
 import shutil
@@ -18,6 +19,7 @@ ASSET_NAME = re.compile(
     r"|mobile-textures-[0-9]+\.webp)"
 )
 DIGEST = re.compile(r"[0-9a-f]{64}")
+_LOGGER = logging.getLogger(__name__)
 
 
 def read_json(path):
@@ -67,6 +69,37 @@ def validate_model(root):
     return bindings
 
 
+def cleanup_uploads(model_store: Path, keep: set[str]) -> None:
+    """Remove only intact, unreferenced bundles installed by House 3D."""
+    if model_store.parent.is_symlink() or model_store.is_symlink():
+        return
+    try:
+        candidates = list(model_store.iterdir())
+    except FileNotFoundError:
+        return
+    except OSError as error:
+        _LOGGER.warning("Could not list House 3D uploads: %s", error)
+        return
+
+    for root in candidates:
+        if root.name in keep or not DIGEST.fullmatch(root.name):
+            continue
+        try:
+            if root.is_symlink() or not root.is_dir():
+                continue
+            files = list(root.iterdir())
+            if any(not ASSET_NAME.fullmatch(path.name) or path.is_symlink()
+                   or not path.is_file() for path in files):
+                continue
+            validate_model(root)
+            # Never recursively delete a directory containing unexpected data.
+            for path in files:
+                path.unlink()
+            root.rmdir()
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+            _LOGGER.warning("Could not clean up House 3D upload %s: %s", root.name, error)
+
+
 def install_bundle(bundle, model_store):
     """Stage an upload and keep the previous model valid if validation fails."""
     if bundle.stat().st_size > MAX_MODEL_BYTES:
@@ -100,5 +133,5 @@ def install_bundle(bundle, model_store):
                 if not target.is_dir():
                     raise
             return model_id, bindings
-    except (BadZipFile, KeyError, RuntimeError, TypeError) as error:
+    except (BadZipFile, KeyError, RuntimeError, TypeError, AttributeError) as error:
         raise ValueError("Invalid House 3D model bundle") from error

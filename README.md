@@ -38,7 +38,7 @@ Assistant to see the coffee table light up. Clear the selection to restore
 the demo light.
 
 <!-- ha-marketplace:exclude-start -->
-For an **empty test instance**, the [Pocket House sample ZIP](https://github.com/InboundResearch/house-3d/releases/download/0.1.1/Pocket-House-Sample.zip)
+For an **empty test instance**, the [Pocket House sample ZIP](https://github.com/InboundResearch/house-3d/releases/download/0.1.2/Pocket-House-Sample.zip)
 includes the integration and a [virtual pendant](docs/examples/pocket-house.yaml).
 Follow `START HERE.txt` in the ZIP. Extracting it over an existing setup
 would replace `configuration.yaml`.
@@ -74,6 +74,11 @@ light links are kept.
 
 To connect a modeled fixture to a Home Assistant light or switch, use
 **Configure → Link a modeled light**.
+
+Keep your model ZIP if you want to use it again. After a different model
+loads, including Pocket House, House 3D deletes unused uploads to save
+space in Home Assistant backups. Removing the integration also deletes
+unused uploads. Updates and restarts keep your model and light links.
 
 ## Import a model locally
 
